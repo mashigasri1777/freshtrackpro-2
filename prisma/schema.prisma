@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id           String      @id @default(cuid())
+  name         String
+  category     String
+  quantity     Int
+  unit         String
+  expiryDate   String
+  purchaseDate String
+  supplier     String
+  batchNumber  String
+  location     String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  createdBy    String
+  alerts       Alert[]
+  sales        Sale[]
+  complaints   Complaint[]
+}
+
+model Alert {
+  id              String   @id @default(cuid())
+  productId       String
+  productName     String
+  expiryDate      String
+  daysUntilExpiry Int
+  severity        String   // critical, warning, info
+  acknowledged    Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  product         Product  @relation(fields: [productId], references: [id])
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  productId   String
+  productName String
+  quantity    Int
+  totalPrice  Float
+  saleDate    DateTime @default(now())
+  product     Product  @relation(fields: [productId], references: [id])
+}
+
+model Complaint {
+  id           String   @id @default(cuid())
+  productId    String
+  productName  String
+  customerName String
+  issue        String
+  rootCause    String
+  status       String   @default("pending") // pending, resolved
+  createdAt    DateTime @default(now())
+  product      Product  @relation(fields: [productId], references: [id])
+}
